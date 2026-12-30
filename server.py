@@ -154,7 +154,34 @@ def valid_program(mid, path):
     return p.is_file() and p.stem.lower() == MEMBERS[mid]["stem"] and (not WIN or p.suffix.lower() in (".exe", ".cmd"))
 
 
-museapp = {"path": None}
+museapp = {"path": None, "saved": False, "employees": []}
+
+
+def muse_cfg_path():
+    if os.environ.get("MUSE4AI_CONFIG"):
+        return Path(os.environ["MUSE4AI_CONFIG"])
+    base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") if WIN else Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return base / "muse4ai" / "config.json"
+
+
+def refresh_muse():
+    has_key = bool(os.environ.get("MUSE4AI_KEY"))
+    if not has_key:
+        try:
+            has_key = bool(json.loads(muse_cfg_path().read_text(encoding="utf-8")).get("key"))
+        except (OSError, ValueError, AttributeError):
+            pass
+    emps = []
+    if has_key and museapp["path"]:
+        kw = {"creationflags": subprocess.CREATE_NO_WINDOW} if WIN else {}
+        try:
+            p = subprocess.run([museapp["path"], "employees", "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5, **kw)
+            if p.returncode == 0 and "{" in p.stdout:
+                data = json.loads(p.stdout[p.stdout.index("{"):])
+                emps = [{"handle": str(e.get("handle", "")), "name": str(e.get("name", ""))} for e in (data.get("employees") or []) if e.get("handle")]
+        except Exception:
+            pass
+    museapp["saved"], museapp["employees"] = has_key, emps
 
 
 def detect():
@@ -182,7 +209,11 @@ def detect():
         found[mid] = next((c for c in cands if valid_program(mid, c)), None)
         if mid == "muse":
             museapp["path"] = found[mid]
-            found[mid] = found[mid] if settings["muse"] else None
+            refresh_muse()
+            if museapp["saved"] and not settings["muse"] and museapp["employees"]:
+                settings["muse"] = museapp["employees"][0]["handle"]
+                write_atomic(SETTINGS, json.dumps(settings, ensure_ascii=False, indent=1))
+            found[mid] = found[mid] if (settings["muse"] and museapp["saved"]) else None
     with lock:
         detected.clear()
         detected.update(found)
@@ -927,7 +958,7 @@ def public_state(room_id):
                 "rooms": [{k: r[k] for k in ("id", "title", "status", "phase", "updated", "demo")} | {"final": bool(r.get("conclusion")), "wait": 0 if r["demo"] else len(r["needs"]) + bool(r["pending"])}
                           for r in sorted(rooms.values(), key=lambda r: -r["updated"])],
                 "members": {k: {"name": v["name"], "path": detected.get(k), "manual": settings["paths"].get(k, ""), "model": settings["models"].get(k, "")} for k, v in MEMBERS.items()},
-                "proxy": settings["proxy"], "shared": str(SHARED), "muse": {"path": museapp["path"], "handle": settings["muse"]},
+                "proxy": settings["proxy"], "shared": str(SHARED), "muse": {"path": museapp["path"], "handle": settings["muse"], "saved": museapp["saved"], "employees": museapp["employees"]},
                 "grokbot": {"saved": bool(secret["key"]), "host": urlparse(secret["url"]).hostname or ""}}
 
 
@@ -1004,6 +1035,22 @@ def api_settings(d):
         handle = str(d.get("muse", settings["muse"])).strip().lstrip("@")
         if handle and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,59}", handle):
             raise UserError("Muse 员工的名字要填它的英文代号，比如 scriptwriter。")
+        mkey = str(d.get("museKey", "")).strip()
+        if mkey:
+            if not museapp["path"]:
+                raise UserError("没找到 Muse4AI 命令行，请先打开或更新 Muse4AI。")
+            kw = {"creationflags": subprocess.CREATE_NO_WINDOW} if WIN else {}
+            p = subprocess.run([museapp["path"], "login"], input=mkey + "\n", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=12, **kw)
+            if p.returncode != 0:
+                msg = (p.stderr or p.stdout).strip().splitlines()[-1:]
+                raise UserError("Muse 钥匙没登进去：" + (msg[0][:160] if msg else "请确认 Muse4AI 开着，且粘的是 msk_ 开头的钥匙。"))
+            refresh_muse()
+            if not handle and museapp["employees"]:
+                handle = museapp["employees"][0]["handle"]
+        if d.get("museForget") is True and museapp["path"]:
+            kw = {"creationflags": subprocess.CREATE_NO_WINDOW} if WIN else {}
+            subprocess.run([museapp["path"], "logout"], capture_output=True, timeout=8, **kw)
+            refresh_muse()
         url, key = str(d.get("grokUrl", "")).strip(), str(d.get("grokKey", "")).strip()
         if key.lower().startswith("bearer "):
             key = key[7:].strip()

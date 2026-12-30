@@ -34,7 +34,7 @@
 
 都在“成员设置”最下面。它们是聊天型成员，工作台没法从底层锁成只读，所以只参加文字讨论，不能派活改文件，收件箱也不会默认叫它们。
 
-- **Muse**：打开 Muse4AI，建一个专门讨论的员工；在“设置 → API & agent”建一把权限为 `generate`（不要选 `staff`）的钥匙；Windows 可双击 `connect-muse.bat` 粘贴钥匙登录；回工作台填员工的英文代号。使用时 Muse4AI 要开着。
+- **Muse**：打开 Muse4AI，建一个专门讨论的员工；在“设置 → API & agent”建一把权限为 `generate`（不要选 `staff`）的钥匙（`msk_` 开头）；直接在非常圆桌“成员设置 → Muse”里粘贴钥匙保存即可（留空员工代号会自动选第一个员工，也可点选切换）。使用时 Muse4AI 要开着。
 - **Grok Bot**：建一个只由 Webhook 触发的流程，把 Webhook 地址和钥匙填到工作台（钥匙只存本机 `%APPDATA%/roundtable/secrets.json` 或 `~/.config/roundtable/secrets.json`，不进 `shared/` 文件夹，也不回显）。它通过写本机回信文件交回复，建议保持“每次询问”，看清弹窗再批准。
 
 ## 状态面板与悬浮小窗
