@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圆桌工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='19' rx='15' ry='9' fill='%236b2622'/%3E%3Cellipse cx='16' cy='17' rx='9' ry='5' fill='%23dfeeea'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#1b2b2b;--soft:#526665;--line:#c5d5d0;--jade:#dbe7e3;--porcelain:#f6faf8;--wood:#6b2622;--brass:#b98532;--go:#17684b;--bad:#a3271d;
+--agy:#2b5fd0;--claude:#b3502a;--codex:#33424a;--muse:#8a3d78;--grokbot:#5a6b1f;--me:#17684b;--chat:#7a4fa3;--sys:#526665;--kai:"STKaiti","KaiTi","Kaiti SC",serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.7 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--ink);background:radial-gradient(1100px 520px at 58% -8%,#f7fbf6 0,#dbe7e3 58%,#c6d8d5 100%) fixed;display:grid;grid-template-columns:250px minmax(0,1fr) 330px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+aside{min-height:0;display:flex;flex-direction:column;background:rgba(255,255,255,.5);backdrop-filter:blur(22px) saturate(1.3)}
+#left{border-right:1px solid rgba(255,255,255,.9)}
+#right{overflow-anchor:none;border-left:1px solid rgba(255,255,255,.9);overflow:auto;padding:20px;gap:22px}
+.brand{font:700 25px/1.2 var(--kai);padding:20px 20px 14px}
+.new{margin:0 14px 12px;padding:9px 14px;border-radius:8px;background:var(--go);color:#fff;font-weight:600}
+.new:hover{background:#0f5239}
+#rooms{flex:1;overflow:auto;padding:0 8px}
+.room{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:8px;margin-bottom:2px}
+.room:hover{background:rgba(255,255,255,.65)}.room[aria-current=true]{background:#fff;box-shadow:0 1px 5px #2f51491f}
+.room b{display:block;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.room span{font-size:13px;color:var(--soft)}.room .live{color:var(--bad);font-weight:600}
+#hud{flex:none;margin:8px 14px 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.hm{display:grid;grid-template-columns:10px minmax(0,1fr);gap:0 9px;align-items:baseline;padding:4px 6px}.hm i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.hm b{font-size:14px}.hm span{font-size:13px;color:var(--soft)}.hm small{grid-column:2;font-size:13px;color:var(--soft);line-height:1.45;overflow-wrap:anywhere}.hm.busy i{box-shadow:0 0 0 4px #ffd98acc}.hm.busy span{color:#8a5b0c;font-weight:600}.hm.bad span{color:var(--bad);font-weight:600}
+.cap{padding:6px 6px 0;font-size:13px;color:var(--soft)}.cap div{height:5px;border-radius:3px;background:#c3d4cf;margin-top:4px;overflow:hidden}.cap div i{display:block;height:100%;background:var(--go)}.cap.hot div i{background:var(--bad)}
+.need{background:#fffaf0;border:1px solid #e4c88f;border-radius:4px 12px 12px 12px;padding:10px 13px 12px;margin-bottom:10px}.need p{margin:0 0 2px;font-weight:600;overflow-wrap:anywhere}.need small{font-size:13px;color:var(--soft);display:block;overflow-wrap:anywhere}
+.need .row{gap:7px}.need form{display:flex;gap:7px;margin-top:8px}.need .field{flex:1;font-size:14px}.btn.yes{background:var(--go);color:#fff;border-color:var(--go);font-weight:600}.btn.yes:hover{background:#0f5239}
+#diff{width:min(920px,95vw)}#diff details{border-top:1px solid var(--line);padding:9px 0}#diff summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.df{margin:8px 0 0;padding:10px 0;background:#f4f8f6;border-radius:6px;overflow:auto;max-height:340px;font:13px/1.6 Consolas,"Microsoft YaHei UI",monospace}.df span{display:block;white-space:pre;padding:0 12px;min-width:max-content}.df .a{background:#d8efdf}.df .d{background:#f8dcd8}.df .h{color:var(--soft)}
+body.pip{display:block;overflow:auto;height:auto;padding:12px 14px}.pip #hud{margin:0;border:0;padding:0}.pip h2{font:700 19px var(--kai);margin:12px 0 6px}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 16px}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
+.btn:hover{border-color:var(--soft)}
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+#stage{flex:none;height:222px;position:relative}
+#stage svg{width:100%;height:100%;display:block;overflow:visible}
+.seat{transition:opacity .3s}.seat .halo{opacity:0;transition:opacity .4s}.seat.on .halo{opacity:1}
+.seat.out{opacity:.45}
+#lamp{transition:transform .9s cubic-bezier(.5,0,.2,1)}
+.card-name{font:700 19px var(--kai);text-anchor:middle}
+.glyph{font:700 19px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#fff;text-anchor:middle}
+#phase{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:14px;color:var(--soft);min-height:24px}
+#phase b{color:var(--ink)}
+#log{flex:1;overflow:auto;padding:14px 32px 20px;min-height:0}
+.msg{max-width:760px;margin:0 auto 22px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.who{font-weight:700;color:var(--c)}.meta{font-size:13px;color:var(--soft);margin-left:8px}
+.body{overflow-wrap:anywhere}.body p{margin:.35em 0}.body h3{font-size:16px;margin:.9em 0 .2em}.body ul,.body ol{margin:.3em 0;padding-left:1.4em}
+.body pre{background:#1b2b2b;color:#e9f3ef;padding:12px 14px;border-radius:6px;overflow:auto;font:13px/1.6 Consolas,monospace}
+.body code{font-family:Consolas,monospace;background:#1b2b2b14;padding:1px 5px;border-radius:4px}.body pre code{background:none;padding:0}
+.msg.me .body,.msg.chat .body{background:#fff;padding:6px 14px;border-radius:4px 14px 14px 14px;margin-top:4px;box-shadow:0 1px 4px #2f51491a}
+.msg.final .body{border-left:4px solid var(--brass);padding-left:16px;margin-top:4px}
+.msg.error .body{color:var(--bad);background:#fbeceb;border-radius:6px;padding:4px 12px}
+.note{max-width:760px;margin:0 auto 20px;text-align:center;color:var(--soft);font-size:14px}.note.error{color:var(--bad)}
+.files{margin-top:8px;font-size:14px;color:var(--soft)}.files li{font-family:Consolas,"Microsoft YaHei UI",monospace;overflow-wrap:anywhere}
+.empty{max-width:620px;margin:16px auto;text-align:center}.empty h1{font:700 34px/1.35 var(--kai);margin:0 0 8px}.empty p{color:var(--soft);margin:0 0 18px}
+#composer{flex:none;margin:0 24px 20px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:16px;box-shadow:0 10px 34px #2b4d4530;padding:12px 14px}
+#text{width:100%;border:0;background:none;resize:none;min-height:54px;max-height:200px;outline:0;padding:2px 4px;display:block}
+#composer:focus-within{border-color:var(--brass)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px;font-size:14px}
+.seg{display:inline-flex;background:var(--jade);border-radius:8px;padding:3px}.seg button{padding:4px 12px;border-radius:6px}.seg button[aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #2f514933}
+.pick{padding:4px 11px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--soft)}.pick[aria-pressed=true]{border-color:var(--c);background:var(--c);color:#fff;font-weight:600}
+select,.field{padding:5px 8px;border:1px solid #a9beb8;border-radius:7px;background:#fff;max-width:100%}
+.field{flex:1 1 230px;min-width:0}.grow{flex:1}
+.send{padding:8px 20px;border-radius:9px;background:var(--go);color:#fff;font-weight:600}.send:hover{background:#0f5239}.send.stop{background:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin-top:6px}.err:empty{display:none}
+.hint{color:var(--soft);font-size:13px;margin-top:6px}
+#right h2{font:700 21px/1.3 var(--kai);margin:0 0 8px}
+#right section{flex:none}#concl{background:#fff;border-top:4px solid var(--brass);padding:10px 16px 14px;border-radius:0 0 8px 8px;box-shadow:0 4px 18px #2b4d451f}
+#ctx{width:100%;min-height:150px;resize:vertical;border:1px solid #a9beb8;border-radius:7px;padding:9px 11px;background:#fff;font-size:14px}
+.quiet{color:var(--soft);font-size:14px;margin:0 0 8px;overflow-wrap:anywhere}
+dialog{border:0;border-radius:14px;padding:24px 26px;width:min(680px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 90px #12282470;color:var(--ink)}
+dialog::backdrop{background:#17302c80;backdrop-filter:blur(3px)}dialog h2{font:700 25px var(--kai);margin:0 0 6px}
+.mem{padding:14px 0;border-top:1px solid var(--line)}.mem:first-of-type{margin-top:12px}.mem .row{margin-top:6px}
+.ok{color:var(--go);font-weight:600}.no{color:var(--bad);font-weight:600}
+label{font-size:14px}.stack{display:block;margin-top:12px}.stack .field{display:block;width:100%;margin-top:4px}
+[hidden]{display:none!important}
+@media(max-width:1180px){body{grid-template-columns:220px minmax(0,1fr);overflow:auto;height:auto}#left,main{height:100vh}#left{position:sticky;top:0}#right{grid-column:2;border:0}}
+@media(max-width:720px){body{display:block}#left{height:auto;position:static}#rooms{max-height:180px}main{height:auto;min-height:100vh}#log{padding:14px 16px;overflow:visible}#composer{margin:0 10px 12px;position:sticky;bottom:10px}#stage{height:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="left">
+  <div class="brand">圆桌工作台</div>
+  <button class="new" id="new">开个新讨论</button>
+  <nav id="rooms" aria-label="讨论列表"></nav>
+  <div id="hud" role="region" aria-label="成员状态"></div>
+  <div class="foot"><button class="btn" id="openMembers">成员设置</button><button class="btn" id="demo">看演示</button><button class="btn" id="pip">置顶小窗</button><button class="btn" id="bell">打开提醒</button></div>
+</aside>
+<main>
+  <div id="stage"><svg viewBox="0 0 900 222" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+      <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e3a31"/><stop offset=".5" stop-color="#6b2622"/><stop offset="1" stop-color="#4a1715"/></linearGradient>
+      <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="#35100f"/><stop offset=".5" stop-color="#5b1f1b"/><stop offset="1" stop-color="#2b0c0b"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".82"/><stop offset=".45" stop-color="#cfe5df" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".58"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+      <filter id="blur" x="-20%" y="-120%" width="140%" height="340%"><feGaussianBlur stdDeviation="11"/></filter><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#17302c" flood-opacity=".3"/></filter>
+    </defs>
+    <ellipse cx="450" cy="172" rx="318" ry="30" fill="#24433d" opacity=".34" filter="url(#blur)"/>
+    <g id="back"></g>
+    <path d="M140 122v15c0 34 139 60 310 60s310-26 310-60v-15z" fill="url(#edge)"/>
+    <ellipse cx="450" cy="122" rx="310" ry="60" fill="url(#wood)"/>
+    <ellipse cx="450" cy="121" rx="299" ry="55" fill="none" stroke="#d3a35b" stroke-opacity=".5" stroke-width="1.3"/>
+    <ellipse cx="450" cy="127" rx="172" ry="31" fill="#210807" opacity=".5"/>
+    <ellipse cx="450" cy="120" rx="174" ry="31" fill="url(#glass)" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
+    <path d="M318 106q62-14 142-13l-54 53q-68-5-103-22z" fill="#fff" opacity=".23"/>
+    <g id="cards"></g>
+    <g id="lamp" style="transform:translate(450px,131px)"><ellipse rx="66" ry="22" fill="url(#glow)"/><ellipse cy="3" rx="13" ry="4.5" fill="#7a531a"/><path d="M-2.5 2v-19h5v19z" fill="#c79a4b"/><path d="M-14-15q3-15 14-15t14 15z" fill="#e8bd6a"/><ellipse cy="-15" rx="14" ry="3.6" fill="#fff3cf"/></g>
+  </svg><div id="phase" role="status"></div></div>
+  <div id="log" tabindex="0" aria-label="聊天记录"></div>
+  <form id="composer">
+    <textarea id="text" rows="2" aria-label="要讨论的内容" placeholder="比如：下一期历史评书讲谁？给我一个能直接开做的方案。"></textarea>
+    <div id="opts">
+      <div class="row"><div class="seg" id="modes" role="group" aria-label="玩法"><button type="button" data-m="table">圆桌讨论</button><button type="button" data-m="ask">各答一次</button><button type="button" data-m="work">派活</button></div>
+        <span id="picks" class="row" style="margin:0" role="group" aria-label="谁参加"></span>
+        <span id="workers" class="row" style="margin:0"><label>谁干活 <select id="worker"></select></label><label>谁检查 <select id="checker"></select></label></span></div>
+      <div class="row"><span id="tableOpts" class="row" style="margin:0"><label>聊几轮 <select id="rounds"><option>1</option><option selected>2</option><option>3</option></select></label><label>谁写结论 <select id="host"></select></label></span>
+        <input class="field" id="folder" aria-label="项目文件夹" placeholder="项目文件夹，可不填。例：D:\projects\demo"></div>
+    </div>
+    <div class="row"><span class="hint grow" id="hint" style="margin:0"></span><button type="button" class="send stop" id="stop" hidden>停止</button><button class="send" id="send">开始讨论</button></div>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</main>
+<aside id="right">
+  <section id="waitSec" hidden><h2>等你处理</h2><div id="waitBox"></div></section>
+  <section><h2>结论</h2><div id="conclBox"></div></section>
+  <section><h2>项目背景</h2><p class="quiet">每次讨论，所有 AI 都会先读这段。不要写密码和密钥。</p>
+    <textarea id="ctx" maxlength="6000" aria-label="项目背景"></textarea><div class="row"><button class="btn" id="saveCtx">保存背景</button><span class="hint" id="ctxMsg" style="margin:0" role="status"></span></div></section>
+  <section><h2>让聊天里的 Claude 进群</h2><p class="quiet">把下面这个文件夹连接到 Claude 聊天，它就能往群里发题目、读结论。它只能发起讨论，不能派活改文件。</p><p class="quiet"><code id="shared"></code></p></section>
+</aside>
+<dialog id="diff" aria-labelledby="dt"><h2 id="dt">等你批准的改动</h2><p class="quiet" id="diffTo"></p><div id="diffList"></div><div class="err" id="diffErr" role="alert"></div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="discard">不要了</button><span class="grow"></span><button class="btn" id="closeDiff">先不处理</button><button class="send" id="apply">批准，放进项目</button></div></dialog>
+<dialog id="members" aria-labelledby="mt"><h2 id="mt">成员</h2><p class="quiet">工作台会自动找电脑上的命令行程序。找到不等于已登录，点“测试”会真发一句话，用一点点额度。</p><p class="quiet"><b>用圆桌时，别在别处同时开反重力命令行 agy。</b>它有个还没修好的问题，会接管另一个正在跑的对话，多花额度。</p>
+  <div id="memList"></div>
+  <label class="stack">代理地址（开着 Clash 但 AI 连不上时再填）<input class="field" id="proxy" placeholder="http://127.0.0.1:7897"></label>
+  <label class="stack">每天最多叫几次 AI（圆桌聊两轮、三个 AI，一场是 7 次）<input class="field" id="cap" type="number" min="1" max="1000"></label>
+  <div class="err" id="memErr" role="alert"></div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="redetect">重新查找</button><button class="btn" id="restart">重启工作台</button><span class="grow"></span><button class="btn" id="closeMem">关闭</button><button class="send" id="saveMem">保存设置</button></div></dialog>
+<script nonce="__NONCE__">
+const T="__TOKEN__",$=s=>document.querySelector(s),LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const NAME={agy:"反重力",claude:"Claude Code",codex:"Codex",muse:"Muse",grokbot:"Grok Bot",me:"我",chat:"Claude（聊天里的）",sys:"工作台"},GLYPH={agy:"反",claude:"C",codex:"X",muse:"M",grokbot:"G",me:"我",chat:"聊"},AI=["agy","claude","codex","muse","grokbot"],CLI=["agy","claude","codex"];
+let S={rooms:[],members:{},room:null,waiting:[],today:{},health:{},busy:{}},pipWin=null,waitKey="",prev=null,cur=LS.get("room",""),v=0,mode=LS.get("mode","table"),picked=new Set(LS.get("picked",[])),known=false,lastKey="",busy=false,folderFor=null;
+async function api(p,b){const r=await fetch(p,{method:b?"POST":"GET",headers:{"X-Token":T,...(b?{"Content-Type":"application/json"}:{})},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||"没成功");return j}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function md(src){let out="",list="",para=[];const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>"),flush=()=>{if(para.length)out+="<p>"+para.join("<br>")+"</p>";para=[]},end=()=>{if(list)out+=`</${list}>`;list=""};
+  String(src).split(/```/).forEach((part,i)=>{if(i%2){flush();end();out+="<pre tabindex=0><code>"+esc(part.replace(/^[\w+-]*\n/,""))+"</code></pre>";return}
+    part.split("\n").forEach(l=>{let m;if(m=l.match(/^#{1,6}\s+(.*)/)){flush();end();out+="<h3>"+inl(m[1])+"</h3>"}else if(m=l.match(/^\s*(?:([-*•])|(\d+)[.)、])\s+(.*)/)){flush();const t=m[1]?"ul":"ol";if(list!==t){end();out+=t==="ol"?`<ol start="${+m[2]}">`:"<ul>";list=t}out+="<li>"+inl(m[3])+"</li>"}else if(!l.trim()){flush()}else{end();para.push(inl(l))}});flush();end()});return out}
+const time=t=>new Date(t*1e3).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const ready=m=>!!S.members[m]?.path,running=()=>S.room&&S.room.status!=="idle";
+function drawRooms(){$("#rooms").innerHTML=S.rooms.map(r=>`<button class="room" data-id="${esc(r.id)}" aria-current="${r.id===cur}"><b>${esc(r.title)}</b><span class="${r.status!=="idle"?"live":""}">${r.status!=="idle"?esc(r.phase||"进行中"):r.wait?"等你处理":time(r.updated)+(r.final?"，有结论":"")}</span></button>`).join("")||'<p class="quiet" style="padding:0 12px">讨论过的题目会留在这里。</p>'}
+function drawStage(){const r=S.room,seats=r?.seats?.length?[...r.seats]:(picked.size?AI.filter(m=>picked.has(m)):CLI);if(r?.msgs.some(m=>m.who==="chat"))seats.push("chat");
+  const n=seats.length,act=r?.active||[];let back="",cards="",spot=null;
+  seats.forEach((id,i)=>{const a=(n===1?270:(n>4?190:204)+(n>4?160:132)*i/(n-1))*Math.PI/180,x=450+300*Math.cos(a),y=112+62*Math.sin(a),on=act.includes(id);if(on&&act.length===1)spot=[450+128*Math.cos(a),130+4*Math.sin(a)];
+    back+=`<g class="seat ${on?"on":""} ${act.length&&!on?"out":""}"><circle class="halo" cx="${x}" cy="${y-11}" r="44" fill="url(#glow)"/><circle cx="${x}" cy="${y-13}" r="25" fill="var(--${id})" stroke="#fff" stroke-width="3" filter="url(#sh)"/><text class="glyph" x="${x}" y="${y-6}">${GLYPH[id]}</text></g>`;
+    const name=id==="chat"?"聊天 Claude":NAME[id],sm=n>4?.8:1,w=(name.length>8?136:name.length>6?108:id==="agy"?78:id==="muse"?72:88)*sm,cx=450+247*Math.cos(a),cy=121+40*Math.sin(a);
+    cards+=`<g filter="url(#sh)"><path d="M${cx-w/2+4} ${cy-15}h${w-8}l4 27h${-w}z" fill="#fffdf6"/><path d="M${cx-w/2+4} ${cy-15}h${w-8}l-2-5h${-w+12}z" fill="#dcd3bd"/><text class="card-name" style="font-size:${19*sm}px" x="${cx}" y="${cy+5}" fill="var(--${id})">${name}</text></g>`});
+  cards+=`<g filter="url(#sh)"><path d="M416 160h68l4 25h-76z" fill="#fffdf6"/><path d="M416 160h68l-2-5h-64z" fill="#dcd3bd"/><text class="card-name" x="450" y="179" fill="var(--me)">我</text></g>`;
+  $("#back").innerHTML=back;$("#cards").innerHTML=cards;$("#lamp").style.transform=spot?`translate(${spot[0]}px,${spot[1]}px)`:"translate(450px,131px)";
+  $("#phase").innerHTML=running()?`<b>${esc(r.phase||"准备中")}</b>${r.active.length>1?"，还在等："+r.active.map(a=>NAME[a]).join("、"):""}`:""}
+function msgHtml(m){if(m.kind==="note"||(m.who==="sys"))return`<p class="note ${m.kind}">${esc(m.text)}</p>`;
+  const meta=[time(m.ts),m.kind==="final"?"写的结论":m.round&&S.room.mode==="table"?`第 ${m.round} 轮`:"",m.dur?`用了 ${Math.round(m.dur)} 秒`:""].filter(Boolean).join("，");
+  return`<article class="msg ${m.who} ${m.kind}" style="--c:var(--${m.who})"><div class="dot" aria-hidden="true">${GLYPH[m.who]}</div><div><span class="who">${NAME[m.who]}</span><span class="meta">${meta}</span><div class="body">${md(m.text)}</div>${m.files?`<details class="files" ${m.files.length<9?"open":""}><summary>动了 ${m.files.length} 个文件</summary><ul>${m.files.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div></article>`}
+function drawLog(){const L=$("#log"),r=S.room,key=r?r.id+":"+r.msgs.length:"none"+AI.map(ready);if(key===lastKey)return;const same=lastKey.split(":")[0]===(r?.id),near=!same||L.scrollHeight-L.scrollTop-L.clientHeight<140;lastKey=key;
+  if(!r){const have=AI.filter(ready).length;L.innerHTML=`<div class="empty"><h1>想让它们商量什么？</h1><p>${have>1?"写下题目，选好谁参加。它们先各想各的，再互相挑毛病，最后给你一个结论。":have?"现在只找到一个 AI，可以先用“各答一次”。装好第二个就能开圆桌。":"还没找到反重力、Claude Code 或 Codex 的命令行。可以先看一遍演示，再去装。"}</p>${have>1?"":'<button class="btn" data-act="demo">看演示</button> <button class="btn" data-act="members">检查成员</button>'}</div>`;L.scrollTop=0;return}
+  L.innerHTML=(r.demo?'<p class="note">这是演示，内容是提前写好的，没有真的问 AI。</p>':"")+r.msgs.map(msgHtml).join("");if(near)L.scrollTop=same?L.scrollHeight:(running()?L.scrollHeight:0)}
+const num=n=>n>=1e4?(n/1e4).toFixed(1).replace(/\.0$/,"")+" 万":String(n);
+function hudHtml(){const hot=S.calls>=S.cap*.9;return AI.filter(m=>CLI.includes(m)||ready(m)).map(m=>{const u=S.today[m],h=S.health[m],b=S.busy[m],bad=h&&!h.ok;return`<div class="hm ${b?"busy":bad?"bad":""}" style="--c:var(--${m})"><i></i><div><b>${NAME[m]}</b> <span>${b?"正在说":!ready(m)?"没装好":bad?"上次出错":h?"正常":"还没用过"}</span></div>${b?`<small>${esc(b)}</small>`:bad?`<small>${esc(h.text.slice(0,70))}</small>`:""}${u?`<small>今天 ${u.calls} 次${u.tokens?"，"+num(u.tokens)+" token":""}${u.failed?"，"+u.failed+" 次失败":""}</small>`:""}</div>`}).join("")+`<div class="cap ${hot?"hot":""}">今天共叫了 ${S.calls||0} 次，上限 ${S.cap||0} 次<div><i style="width:${Math.min(100,(S.calls||0)/(S.cap||1)*100)}%"></i></div></div>`}
+function waitHtml(){return S.waiting.map(w=>(w.files?`<div class="need"><p>${w.files} 个文件的改动等你批准</p><small>${esc(w.title)}</small><div class="row"><button class="btn yes" data-diff="${esc(w.room)}">看改动</button></div></div>`:"")+w.needs.map(n=>`<div class="need"><p>${esc(n.q)}</p><small>${esc(w.title)}</small>${n.options.length?`<div class="row">${n.options.map(o=>`<button class="btn" data-room="${esc(w.room)}" data-need="${esc(n.id)}" data-ans="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}<form data-room="${esc(w.room)}" data-need="${esc(n.id)}"><input class="field" aria-label="自己写决定" placeholder="${n.options.length?"或者自己写":"写下你的决定"}"><button class="btn">定了</button></form></div>`).join("")).join("")}
+function drawWait(){const k=JSON.stringify(S.waiting),n=S.waiting.reduce((a,w)=>a+w.needs.length+!!w.files,0);document.title=(n?`(${n}) `:"")+"圆桌工作台";$("#hud").innerHTML=hudHtml();$("#waitSec").hidden=!n;if(k!==waitKey){const more=n>$("#waitBox").children.length;$("#waitBox").innerHTML=waitHtml();if(more)$("#right").scrollTop=0}
+  if(pipWin){const d=pipWin.document;d.querySelector("#hud").innerHTML=hudHtml();if(k!==waitKey||!d.body.dataset.on){d.body.dataset.on=1;d.querySelector("#pw").innerHTML=n?"<h2>等你处理</h2>"+waitHtml():""}}waitKey=k;
+  const run=new Set(S.rooms.filter(r=>r.status!=="idle").map(r=>r.id));if(prev&&LS.get("bell",false)&&"Notification"in window&&Notification.permission==="granted"){for(const r of S.rooms)if(prev.has(r.id)&&!run.has(r.id)&&(document.hidden||!document.hasFocus()))new Notification(r.wait?"等你处理":"聊完了",{body:r.title,tag:r.id})}prev=run}
+async function waitClick(e){const t=e.target;if(t.dataset.diff){window.focus();await go(t.dataset.diff);openDiff()}else if(t.dataset.ans)act(async()=>{await api("/api/decide",{room:t.dataset.room,need:t.dataset.need,answer:t.dataset.ans});await tick()})}
+function waitSubmit(e){e.preventDefault();const f=e.target;act(async()=>{await api("/api/decide",{room:f.dataset.room,need:f.dataset.need,answer:f.querySelector("input").value});await tick()})}
+async function openDiff(){$("#diffErr").textContent="";$("#discard").textContent="不要了";try{const p=S.room.pending,r=await api("/api/diff",{room:cur});$("#diffTo").textContent=(p.passed?"检查已通过。":"检查的人还有意见，先看一眼结论。")+"批准后放进："+p.folder;
+  $("#diffList").innerHTML=r.files.map((f,i)=>`<details ${i<3?"open":""}><summary>${esc(f.file)}</summary><div class="df" tabindex="0">${f.text.split("\n").map(l=>`<span class="${l[0]==="+"?"a":l[0]==="-"?"d":l.startsWith("@@")?"h":""}">${esc(l)||" "}</span>`).join("")}</div></details>`).join("");if(!$("#diff").open)$("#diff").showModal()}catch(e){$("#err").textContent=e.message}}
+function drawConcl(){const c=S.room?.conclusion;$("#conclBox").innerHTML=c?`<div id="concl"><div class="body">${md(c.text)}</div><div class="row"><button class="btn" id="copy">复制结论</button>${S.room.mode==="table"&&!S.room.demo&&!running()?'<button class="btn" id="handoff">按结论派活</button>':""}${S.room.pending?'<button class="btn yes" id="seeDiff">看改动</button>':""}</div></div>`:`<p class="quiet">${running()?"聊完会写在这里。":"还没有结论。"}</p>`}
+function opt(el,ids,val){const have=ids.join();if(el.dataset.k!==have){const old=el.value||val;el.innerHTML=ids.map(i=>`<option value="${i}">${NAME[i]}</option>`).join("");el.dataset.k=have;if(ids.includes(old))el.value=old;else if(ids.includes(val))el.value=val}}
+function drawComposer(){const run=running(),soft=picked.has("muse")||picked.has("grokbot"),demo=S.room?.demo,over=demo&&!run;$("#opts").hidden=run||demo;$("#text").disabled=$("#send").disabled=over;$("#text").placeholder=over?"演示放完了。点左边“开个新讨论”，问你自己的题。":"比如：下一期历史评书讲谁？给我一个能直接开做的方案。";$("#stop").hidden=!run;$("#stop").disabled=S.room?.status==="stopping";
+  document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));$("#picks").hidden=mode==="work";$("#workers").hidden=mode!=="work";$("#tableOpts").hidden=mode!=="table";
+  $("#picks").innerHTML=AI.filter(m=>CLI.includes(m)||ready(m)).map(m=>`<button type="button" class="pick" style="--c:var(--${m})" data-p="${m}" aria-pressed="${picked.has(m)}" ${ready(m)||demo?"":"disabled title='还没找到它的命令行'"}>${NAME[m]}</button>`).join("");
+  const rd=AI.filter(m=>ready(m)||demo),sel=AI.filter(m=>picked.has(m));opt($("#host"),sel.length?sel:rd,"claude");const rc=rd.filter(m=>CLI.includes(m));opt($("#worker"),rc,"agy");opt($("#checker"),rc,"claude");if($("#worker").value===$("#checker").value&&rc.length>1)$("#checker").value=rc.find(x=>x!==$("#worker").value);
+  $("#folder").placeholder=mode==="work"?"项目文件夹，必填。例：D:\\projects\\demo":"项目文件夹，可不填。填了它们就能读里面的文件";
+  $("#send").textContent=run?"插一句":{table:"开始讨论",ask:"发出去",work:"开始干活"}[mode];
+  $("#hint").textContent=over?"":run?"可以随时插话，下一位发言的会看到。":{table:soft?"前三个锁成只读。Muse 和 Grok Bot 只是被要求别动手，没法强制。":"讨论时谁都不能改文件。",ask:soft?"各回答一次。Muse 和 Grok Bot 只是被要求别动手，没法强制。":"几个 AI 各回答一次，互相不看答案。",work:S.room?.pending?"会接着上次没批准的改动继续改。":"在副本里改，另一个检查，你批准后才放进项目。"}[mode]}
+function draw(){const L=$("#log"),end=L.scrollHeight-L.scrollTop-L.clientHeight<140,id=L.dataset.id;drawRooms();drawWait();drawStage();drawLog();drawConcl();drawComposer();if(S.room&&id===S.room.id&&end)L.scrollTop=L.scrollHeight;L.dataset.id=S.room?.id||"";$("#shared").textContent=S.shared||""}
+async function tick(){if(busy)return;busy=true;try{const r=await api(`/api/state?v=${v}&room=${encodeURIComponent(cur)}`);if(r.rooms){v=r.v;S=r;if(!S.room)cur="";
+  if(!known){known=true;picked=new Set([...picked].filter(ready));if(!picked.size)picked=new Set(CLI.filter(ready))}
+  if(folderFor!==cur){folderFor=cur;$("#folder").value=S.room?.folder||""}draw()}if($("#err").dataset.off){$("#err").textContent="";delete $("#err").dataset.off}}
+  catch(e){if(e.message==="页面已过期，请刷新。"&&!$("#text").value.trim()&&!document.querySelector("dialog[open]")&&!pipWin)location.reload();$("#err").textContent=e.message==="页面已过期，请刷新。"?"工作台重启过，请刷新页面。":"连不上工作台，看看黑色窗口是不是关了。";$("#err").dataset.off=1}busy=false}
+async function go(id){cur=id;LS.set("room",id);v=0;while(busy)await new Promise(r=>setTimeout(r,30));await tick()}
+async function act(fn,box="#err"){try{$(box).textContent="";return await fn()}catch(e){$(box).textContent=e.message}}
+const demo=()=>act(async()=>go((await api("/api/demo",{})).room));
+$("#rooms").onclick=e=>{const b=e.target.closest(".room");if(b)go(b.dataset.id)};
+$("#new").onclick=async()=>{await go("");$("#text").focus()};$("#demo").onclick=demo;
+$("#log").onclick=e=>{const a=e.target.dataset.act;if(a==="demo")demo();if(a==="members")openMem()};
+$("#modes").onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;LS.set("mode",mode);drawComposer()}};
+$("#picks").onclick=e=>{const p=e.target.dataset.p;if(!p)return;picked.has(p)?picked.delete(p):picked.add(p);LS.set("picked",[...picked]);drawComposer();drawStage();$(`[data-p=${p}]`).focus()};
+$("#worker").onchange=$("#checker").onchange=e=>{const o=e.target.id==="worker"?$("#checker"):$("#worker");if(o.value===e.target.value){const x=[...o.options].find(y=>y.value!==e.target.value);if(x)o.value=x.value}};
+$("#composer").onsubmit=e=>{e.preventDefault();if($("#send").disabled)return;$("#send").disabled=true;act(async()=>{const r=await api("/api/send",{room:cur,text:$("#text").value,mode,members:[...picked],rounds:+$("#rounds").value,host:$("#host").value,worker:$("#worker").value,checker:$("#checker").value,folder:$("#folder").value});$("#text").value="";size();await go(r.room);$("#log").scrollTop=1e9}).finally(()=>{$("#send").disabled=false;drawComposer()})};
+const size=()=>{const t=$("#text");t.style.height="auto";t.style.height=Math.min(200,t.scrollHeight)+"px"};$("#text").oninput=size;
+$("#text").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$("#composer").requestSubmit()}};
+$("#stop").onclick=()=>act(()=>api("/api/stop",{room:cur}));
+$("#conclBox").onclick=async e=>{if(e.target.id==="seeDiff")return openDiff();if(e.target.id==="handoff"){mode="work";LS.set("mode",mode);$("#text").value="按刚才的结论做：";drawComposer();size();($("#folder").value?$("#text"):$("#folder")).focus();return}if(e.target.id!=="copy")return;try{await navigator.clipboard.writeText(S.room.conclusion.text);e.target.textContent="已复制"}catch{e.target.textContent="复制失败，请手动选中"}};
+$("#saveCtx").onclick=()=>act(async()=>{await api("/api/context",{text:$("#ctx").value});$("#ctxMsg").textContent="背景已保存";setTimeout(()=>$("#ctxMsg").textContent="",2500)},"#ctxMsg");
+function chatMem(){const mu=S.muse||{},g=S.grokbot||{};return`<div class="mem"><b>Muse</b>　<span class="${ready("muse")?"ok":"no"}">${ready("muse")?"已接上":mu.path?"还差填员工名":"没找到 Muse4AI"}</span><p class="quiet" style="margin:2px 0">通过 Muse4AI 自带的命令行。先在 Muse4AI 里建一个专门讨论的员工，再填它的英文代号。Muse4AI 要开着。</p><div class="row"><input class="field" id="muse" aria-label="Muse 员工代号" placeholder="员工代号，比如 roundtable" value="${esc(mu.handle||"")}"><button class="btn" data-t="muse" ${ready("muse")?"":"disabled"}>测试</button></div><div class="hint" id="t-muse" role="status"></div></div>
+<div class="mem"><b>Grok Bot</b>　<span class="${g.saved?"ok":"no"}">${g.saved?"已保存："+esc(g.host):"还没填"}</span><p class="quiet" style="margin:2px 0">在 Grok Bot 流程的 Webhook 里复制地址和钥匙，粘到这里。钥匙只存在这台电脑，不会显示出来，也不要发到任何聊天里。</p><div class="row"><input class="field" id="grokUrl" aria-label="Grok Bot 地址" placeholder="${g.saved?"地址已保存，要换再填":"https:// 开头的地址"}" autocomplete="off"><input class="field" type="password" id="grokKey" aria-label="Grok Bot 钥匙" placeholder="${g.saved?"钥匙已保存，要换再填":"钥匙"}" autocomplete="new-password"><button class="btn" data-t="grokbot" ${g.saved?"":"disabled"}>测试</button>${g.saved?'<button class="btn" data-forget="1">删掉</button>':""}</div><div class="hint" id="t-grokbot" role="status"></div></div>
+<p class="quiet">这两个是聊天型的，圆桌没法把它们锁成只读，只能在题目里要求它们别动手。所以只让它们参加讨论，不能派活。</p>`}
+function drawMem(){$("#memList").innerHTML=CLI.map(m=>{const x=S.members[m]||{};return`<div class="mem"><b>${NAME[m]}</b>　<span class="${x.path?"ok":"no"}">${x.path?"已找到":"没找到"}</span><p class="quiet" style="margin:2px 0">${x.path?esc(x.path):"装好并登录后点“重新查找”，或者在下面填程序路径。"}</p><div class="row"><input class="field" id="p-${m}" aria-label="${NAME[m]} 程序路径" placeholder="程序路径，自动找到就不用填" value="${esc(x.manual||"")}"><input class="field" style="flex:0 1 170px" id="m-${m}" aria-label="${NAME[m]} 模型" placeholder="模型，可不填" value="${esc(x.model||"")}"><button class="btn" data-t="${m}" ${x.path?"":"disabled"}>测试</button></div><div class="hint" id="t-${m}" role="status"></div></div>`}).join("")+chatMem();$("#proxy").value=S.proxy||"";$("#cap").value=S.cap}
+const openMem=()=>{drawMem();$("#memErr").textContent="";$("#members").showModal()};$("#openMembers").onclick=openMem;$("#closeMem").onclick=()=>$("#members").close();
+async function fresh(){v=0;while(busy)await new Promise(r=>setTimeout(r,30));known=false;await tick();drawMem()}
+$("#redetect").onclick=()=>act(async()=>{await api("/api/detect",{});await fresh()},"#memErr");
+$("#restart").onclick=()=>act(async()=>{await api("/api/restart",{});$("#members").close()},"#memErr");
+$("#saveMem").onclick=()=>act(async()=>{const g=k=>Object.fromEntries(CLI.map(m=>[m,$(`#${k}-${m}`).value]));await api("/api/settings",{muse:$("#muse").value,grokUrl:$("#grokUrl").value,grokKey:$("#grokKey").value,paths:g("p"),models:g("m"),proxy:$("#proxy").value,cap:$("#cap").value});await fresh();$("#members").close()},"#memErr");
+$("#memList").onclick=async e=>{if(e.target.dataset.forget)return act(async()=>{const g=k=>Object.fromEntries(CLI.map(m=>[m,$(`#${k}-${m}`).value]));await api("/api/settings",{paths:g("p"),models:g("m"),proxy:$("#proxy").value,cap:$("#cap").value,muse:$("#muse").value,grokForget:true});await fresh()},"#memErr");const m=e.target.dataset.t;if(!m)return;const o=$("#t-"+m);e.target.disabled=true;o.className="hint";o.textContent="正在问它，可能要十几秒，Grok Bot 会更久…";try{const r=await api("/api/test",{member:m});o.className="hint ok";o.textContent=`通了，用了 ${r.dur} 秒。它说：${r.text}`}catch(x){o.className="hint no";o.textContent=x.message}e.target.disabled=false};
+api("/api/context").then(r=>$("#ctx").value=r.text).catch(()=>{});$("#waitBox").onclick=waitClick;$("#waitBox").onsubmit=waitSubmit;
+$("#closeDiff").onclick=()=>$("#diff").close();
+$("#apply").onclick=async()=>{$("#apply").disabled=true;try{await api("/api/apply",{room:cur});$("#diff").close();await tick()}catch(e){await openDiff();$("#diffErr").textContent=e.message}$("#apply").disabled=false};
+$("#discard").onclick=e=>{if(e.target.textContent==="不要了"){e.target.textContent="确定不要？再点一次";return}act(async()=>{await api("/api/discard",{room:cur});$("#diff").close();await tick()},"#diffErr")};
+const bell=()=>{const on=LS.get("bell",false)&&"Notification"in window&&Notification.permission==="granted";$("#bell").textContent=on?"关掉提醒":"打开提醒"};bell();
+$("#bell").onclick=()=>act(async()=>{if($("#bell").textContent==="关掉提醒")LS.set("bell",false);else{if(!("Notification"in window))throw Error("这个浏览器不支持提醒，用 Chrome 或 Edge 打开。");if(await Notification.requestPermission()!=="granted")throw Error("浏览器没允许提醒，点地址栏左边的图标可以改。");LS.set("bell",true)}bell()});
+if(!("documentPictureInPicture"in window))$("#pip").hidden=true;
+$("#pip").onclick=()=>act(async()=>{if(pipWin){pipWin.close();return}pipWin=await documentPictureInPicture.requestWindow({width:330,height:340});const d=pipWin.document;d.head.append(document.querySelector("style").cloneNode(true));d.body.className="pip";d.body.innerHTML='<div id="hud"></div><div id="pw"></div>';d.body.addEventListener("click",waitClick);d.body.addEventListener("submit",waitSubmit);$("#pip").textContent="收起小窗";pipWin.addEventListener("pagehide",()=>{pipWin=null;$("#pip").textContent="置顶小窗"});drawWait()});
+let beat=0;tick();setInterval(()=>{if(!document.hidden||pipWin||++beat%4===0)tick()},1000);
+</script>
+</body></html>

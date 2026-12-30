@@ -1,0 +1,10 @@
+shared/
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+.env
+secrets.json
