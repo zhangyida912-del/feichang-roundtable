@@ -1,12 +1,17 @@
-# 圆桌工作台（Roundtable）
+# 非常圆桌（Feichang Roundtable）
 
 让本机的反重力（Antigravity `agy`）、Claude Code、Codex（以及可选的 Muse、Grok Bot）围坐一桌，在你自己的电脑上**独立盲答、互相挑刺、交叉派活与审查改动**。
 
 零第三方依赖：后端只用 Python 3.9+ 标准库，前端单文件原生 HTML/CSS/SVG/JS，只监听本机 `127.0.0.1`。
 
+![非常圆桌界面预览](docs/preview.png)
+
 ## 第一次用
 
-1. 下载或克隆本仓库到固定位置（Windows 建议路径里不要带特殊符号，例如 `D:\roundtable`）。
+1. 下载或克隆本仓库到固定位置（Windows 建议路径里不要带特殊符号，例如 `D:\feichang-roundtable`）：
+   ```bash
+   git clone https://github.com/zhangyida912-del/feichang-roundtable.git
+   ```
 2. （可选，Windows）双击 `install-ai.bat`：按提示安装反重力命令行版与 Claude Code，并打开登录页；已经装过的会自动跳过。Codex 命令行装好登录后也会自动识别。
 3. 启动工作台：
    - **Windows**：双击 `start.bat`，浏览器会自动打开（黑色窗口别关，关了工作台就停）。
@@ -23,14 +28,14 @@
 
 ## 用反重力（`agy`）要注意
 
-`agy` 从 1.5.17 起有个上游问题：同时开两个实例时，后开的可能会接管正在跑的对话并多花额度。工作台内部已经加了排队锁，一次只跑一个；你在用圆桌时，也别在别的终端同时跑 `agy`。讨论中途点“停止”后，下次启动它可能会接着跑没完的对话，尽量等它说完。
+`agy` 从 1.5.17 起有个上游问题：同时开两个实例时，后开的可能会接管正在跑的对话并多花额度。工作台内部已经加了排队锁，一次只跑一个；你在用非常圆桌时，也别在别的终端同时跑 `agy`。讨论中途点“停止”后，下次启动它可能会接着跑没完的对话，尽量等它说完。
 
 ## 接 Muse 和 Grok Bot（可选）
 
-都在“成员设置”最下面。它们是聊天型成员，圆桌没法从底层锁成只读，所以只参加文字讨论，不能派活改文件，收件箱也不会默认叫它们。
+都在“成员设置”最下面。它们是聊天型成员，工作台没法从底层锁成只读，所以只参加文字讨论，不能派活改文件，收件箱也不会默认叫它们。
 
-- **Muse**：打开 Muse4AI，建一个专门讨论的员工；在“设置 → API & agent”建一把权限为 `generate`（不要选 `staff`）的钥匙；Windows 可双击 `connect-muse.bat` 粘贴钥匙登录；回圆桌填员工的英文代号。使用时 Muse4AI 要开着。
-- **Grok Bot**：建一个只由 Webhook 触发的流程，把 Webhook 地址和钥匙填到圆桌（钥匙只存本机 `%APPDATA%/roundtable/secrets.json` 或 `~/.config/roundtable/secrets.json`，不进 `shared/` 文件夹，也不回显）。它通过写本机回信文件交回复，建议保持“每次询问”，看清弹窗再批准。
+- **Muse**：打开 Muse4AI，建一个专门讨论的员工；在“设置 → API & agent”建一把权限为 `generate`（不要选 `staff`）的钥匙；Windows 可双击 `connect-muse.bat` 粘贴钥匙登录；回工作台填员工的英文代号。使用时 Muse4AI 要开着。
+- **Grok Bot**：建一个只由 Webhook 触发的流程，把 Webhook 地址和钥匙填到工作台（钥匙只存本机 `%APPDATA%/roundtable/secrets.json` 或 `~/.config/roundtable/secrets.json`，不进 `shared/` 文件夹，也不回显）。它通过写本机回信文件交回复，建议保持“每次询问”，看清弹窗再批准。
 
 ## 状态面板与悬浮小窗
 

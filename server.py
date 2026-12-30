@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""圆桌工作台：让本机的几个 AI 命令行在一个群里讨论、派活、互相检查。
+"""非常圆桌（Feichang Roundtable）：让本机的几个 AI 命令行在一个群里讨论、派活、互相检查。
 只用 Python 标准库；只监听 127.0.0.1；不会使用任何“跳过全部审批”的参数。"""
 import difflib, glob, json, os, re, secrets, shutil, signal, subprocess, sys, threading, time, webbrowser, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -1149,7 +1149,7 @@ def main():
     detect()
     threading.Thread(target=watch_inbox, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
-    print("圆桌工作台已启动：", url, "\n关掉这个窗口，工作台就停了。", flush=True)
+    print("非常圆桌已启动：", url, "\n关掉这个窗口，工作台就停了。", flush=True)
     if not quiet:
         webbrowser.open(url)
     try:

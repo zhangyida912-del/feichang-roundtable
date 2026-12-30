@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>圆桌工作台</title>
+<title>非常圆桌</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='19' rx='15' ry='9' fill='%236b2622'/%3E%3Cellipse cx='16' cy='17' rx='9' ry='5' fill='%23dfeeea'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--ink:#1b2b2b;--soft:#526665;--line:#c5d5d0;--jade:#dbe7e3;--porcelain:#f6faf8;--wood:#6b2622;--brass:#b98532;--go:#17684b;--bad:#a3271d;
@@ -88,7 +88,7 @@ label{font-size:14px}.stack{display:block;margin-top:12px}.stack .field{display:
 </head>
 <body>
 <aside id="left">
-  <div class="brand">圆桌工作台</div>
+  <div class="brand">非常圆桌</div>
   <button class="new" id="new">开个新讨论</button>
   <nav id="rooms" aria-label="讨论列表"></nav>
   <div id="hud" role="region" aria-label="成员状态"></div>
@@ -173,7 +173,7 @@ function drawLog(){const L=$("#log"),r=S.room,key=r?r.id+":"+r.msgs.length:"none
 const num=n=>n>=1e4?(n/1e4).toFixed(1).replace(/\.0$/,"")+" 万":String(n);
 function hudHtml(){const hot=S.calls>=S.cap*.9;return AI.filter(m=>CLI.includes(m)||ready(m)).map(m=>{const u=S.today[m],h=S.health[m],b=S.busy[m],bad=h&&!h.ok;return`<div class="hm ${b?"busy":bad?"bad":""}" style="--c:var(--${m})"><i></i><div><b>${NAME[m]}</b> <span>${b?"正在说":!ready(m)?"没装好":bad?"上次出错":h?"正常":"还没用过"}</span></div>${b?`<small>${esc(b)}</small>`:bad?`<small>${esc(h.text.slice(0,70))}</small>`:""}${u?`<small>今天 ${u.calls} 次${u.tokens?"，"+num(u.tokens)+" token":""}${u.failed?"，"+u.failed+" 次失败":""}</small>`:""}</div>`}).join("")+`<div class="cap ${hot?"hot":""}">今天共叫了 ${S.calls||0} 次，上限 ${S.cap||0} 次<div><i style="width:${Math.min(100,(S.calls||0)/(S.cap||1)*100)}%"></i></div></div>`}
 function waitHtml(){return S.waiting.map(w=>(w.files?`<div class="need"><p>${w.files} 个文件的改动等你批准</p><small>${esc(w.title)}</small><div class="row"><button class="btn yes" data-diff="${esc(w.room)}">看改动</button></div></div>`:"")+w.needs.map(n=>`<div class="need"><p>${esc(n.q)}</p><small>${esc(w.title)}</small>${n.options.length?`<div class="row">${n.options.map(o=>`<button class="btn" data-room="${esc(w.room)}" data-need="${esc(n.id)}" data-ans="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}<form data-room="${esc(w.room)}" data-need="${esc(n.id)}"><input class="field" aria-label="自己写决定" placeholder="${n.options.length?"或者自己写":"写下你的决定"}"><button class="btn">定了</button></form></div>`).join("")).join("")}
-function drawWait(){const k=JSON.stringify(S.waiting),n=S.waiting.reduce((a,w)=>a+w.needs.length+!!w.files,0);document.title=(n?`(${n}) `:"")+"圆桌工作台";$("#hud").innerHTML=hudHtml();$("#waitSec").hidden=!n;if(k!==waitKey){const more=n>$("#waitBox").children.length;$("#waitBox").innerHTML=waitHtml();if(more)$("#right").scrollTop=0}
+function drawWait(){const k=JSON.stringify(S.waiting),n=S.waiting.reduce((a,w)=>a+w.needs.length+!!w.files,0);document.title=(n?`(${n}) `:"")+"非常圆桌";$("#hud").innerHTML=hudHtml();$("#waitSec").hidden=!n;if(k!==waitKey){const more=n>$("#waitBox").children.length;$("#waitBox").innerHTML=waitHtml();if(more)$("#right").scrollTop=0}
   if(pipWin){const d=pipWin.document;d.querySelector("#hud").innerHTML=hudHtml();if(k!==waitKey||!d.body.dataset.on){d.body.dataset.on=1;d.querySelector("#pw").innerHTML=n?"<h2>等你处理</h2>"+waitHtml():""}}waitKey=k;
   const run=new Set(S.rooms.filter(r=>r.status!=="idle").map(r=>r.id));if(prev&&LS.get("bell",false)&&"Notification"in window&&Notification.permission==="granted"){for(const r of S.rooms)if(prev.has(r.id)&&!run.has(r.id)&&(document.hidden||!document.hasFocus()))new Notification(r.wait?"等你处理":"聊完了",{body:r.title,tag:r.id})}prev=run}
 async function waitClick(e){const t=e.target;if(t.dataset.diff){window.focus();await go(t.dataset.diff);openDiff()}else if(t.dataset.ans)act(async()=>{await api("/api/decide",{room:t.dataset.room,need:t.dataset.need,answer:t.dataset.ans});await tick()})}
